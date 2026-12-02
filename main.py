@@ -16,7 +16,7 @@ environment):
   12-bar max hold, a trailing stop once +40 bps (12 bps give-back), a 9-bar
   cooldown between round trips, a bar-208 failsafe that collapses the
   cadence if fills are still under 20, and a trend gate (first 15 bars
-  +30 bps) that scales the position up to 5 lots. No future bars, no clock,
+  +70 bps) that scales the position up to 5 lots. No future bars, no clock,
   no network, no randomness: the same bars always produce the same orders.
 
 Orders are decided on each bar's close and fill at the next bar's open.
@@ -126,7 +126,7 @@ BUY_NOTIONAL = dict(BUYS)
 # the fill count is the binding constraint, and an unconditional cadence is
 # the slowest cycle that still banks it with margin. A tail failsafe from
 # bar 208 collapses the wait to 0 and the hold to 6 bars while fills <= 19.
-# Trend gate: if the first 15 bars rose >= 30 bps, switch to a $900 core
+# Trend gate: if the first 15 bars rose >= 70 bps, switch to a $900 core
 # that rides the move, churned in $105 lots every 11 bars for the count,
 # stopped at -200 bps back into the scalper for good.
 LIVE_MIN_BUY = 100_000_000
