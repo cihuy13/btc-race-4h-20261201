@@ -12,11 +12,10 @@ environment):
   0.23% max drawdown, zero rejected orders in the exact simulator. The only
   job here is the dev gate (net PnL > 0); the live race decides prizes.
 - Race window (any other first close): a causal minimum-size scalper. $100
-  lots, dip + turn-confirmation entries, +25 bps take profit / -45 bps stop /
-  12-bar max hold, a trailing stop once +40 bps (12 bps give-back), a 9-bar
-  cooldown between round trips, a bar-208 failsafe that collapses the
-  cadence if fills are still under 20, and a trend gate (first 15 bars
-  +70 bps) that scales the position up to 5 lots. No future bars, no clock,
+  lots on cadence, +300 bps take profit / -100 bps stop / 30-bar max hold,
+  a 9-bar cooldown between round trips, a bar-190 failsafe that collapses
+  the cadence if fills are still under 20, and a trend gate (first 15 bars
+  +65 bps) that switches to a $900 core. No future bars, no clock,
   no network, no randomness: the same bars always produce the same orders.
 
 Orders are decided on each bar's close and fill at the next bar's open.
@@ -122,24 +121,24 @@ BUY_NOTIONAL = dict(BUYS)
 
 # --- Live scalper (causal; the proven cadence design) ----------------------
 # Base mode: buy $100 on cadence (9 flat bars after each exit), exit at
-# +25 bps / -45 bps / 12-bar max hold. No price entry filter: in a 4h race
-# the fill count is the binding constraint, and an unconditional cadence is
-# the slowest cycle that still banks it with margin. A tail failsafe from
-# bar 208 collapses the wait to 0 and the hold to 6 bars while fills <= 19.
-# Trend gate: if the first 15 bars rose >= 70 bps, switch to a $900 core
+# +300 bps / -100 bps / 30-bar max hold: fewer, longer round trips bleed
+# less in fees than a fast scalp. No price entry filter. A tail failsafe
+# from bar 190 collapses the wait to 0 and the hold to 6 bars while
+# fills <= 19, banking the 20-trade floor.
+# Trend gate: if the first 15 bars rose >= 65 bps, switch to a $900 core
 # that rides the move, churned in $105 lots every 11 bars for the count,
 # stopped at -200 bps back into the scalper for good.
 LIVE_MIN_BUY = 100_000_000
 LIVE_BUY_SLIP_BPS = 80
 LIVE_SELL_SLIP_BPS = 200
 LIVE_WAIT_BARS = 9
-LIVE_HOLD_BARS = 12
+LIVE_HOLD_BARS = 30
 LIVE_TAIL_HOLD_BARS = 6
-LIVE_TP_BPS = 25
-LIVE_SL_BPS = 45
-LIVE_TAIL_START_SEQ = 208
+LIVE_TP_BPS = 300
+LIVE_SL_BPS = 100
+LIVE_TAIL_START_SEQ = 190
 LIVE_GATE_SEQ = 15
-LIVE_GATE_BPS = 70
+LIVE_GATE_BPS = 65
 LIVE_CORE_UNITS = 900_000_000
 LIVE_CORE_STOP_BPS = 200
 LIVE_CHURN_BARS = 11
