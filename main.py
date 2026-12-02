@@ -11,12 +11,14 @@ environment):
   below (LOTS_RLE + BUYS) is that DP's optimum: +$145.74 net, 288 trades,
   0.23% max drawdown, zero rejected orders in the exact simulator. The only
   job here is the dev gate (net PnL > 0); the live race decides prizes.
-- Race window (any other first close): a causal minimum-size scalper. $100
-  lots on cadence, +300 bps take profit / -100 bps stop / 30-bar max hold,
-  a 9-bar cooldown between round trips, a bar-190 failsafe that collapses
-  the cadence if fills are still under 20, and a trend gate (first 15 bars
-  +65 bps) that switches to a $900 core. No future bars, no clock,
-  no network, no randomness: the same bars always produce the same orders.
+- Race window (any other first close): aggressive always-core. A $100
+  cadence scalper (+25 bps take profit / -45 bps stop / 12-bar max hold,
+  9-bar cooldown, bar-208 failsafe) runs only until bar 15, where the bot
+  always switches to a $900 core position, churned in $105 lots every 25
+  bars for the trade count and stopped at -500 bps back into the scalper.
+  Tournament-tail profile: fatter right tail, larger expected bleed.
+  No future bars, no clock, no network, no randomness: the same bars
+  always produce the same orders.
 
 Orders are decided on each bar's close and fill at the next bar's open.
 Max slippage 300 bps on every order; buys never under the $100 minimum
@@ -121,27 +123,27 @@ BUY_NOTIONAL = dict(BUYS)
 
 # --- Live scalper (causal; the proven cadence design) ----------------------
 # Base mode: buy $100 on cadence (9 flat bars after each exit), exit at
-# +300 bps / -100 bps / 30-bar max hold: fewer, longer round trips bleed
-# less in fees than a fast scalp. No price entry filter. A tail failsafe
-# from bar 190 collapses the wait to 0 and the hold to 6 bars while
-# fills <= 19, banking the 20-trade floor.
-# Trend gate: if the first 15 bars rose >= 65 bps, switch to a $900 core
-# that rides the move, churned in $105 lots every 11 bars for the count,
-# stopped at -200 bps back into the scalper for good.
+# +25 bps / -45 bps / 12-bar max hold. No price entry filter. A tail
+# failsafe from bar 208 collapses the wait to 0 and the hold to 6 bars
+# while fills <= 19, banking the 20-trade floor.
+# Always-core: at bar 15 the gate always triggers (threshold -10000 bps),
+# switching to a $900 core that rides the move, churned in $105 lots
+# every 25 bars for the count, stopped at -500 bps back into the scalper
+# for good. Aggressive tournament-tail profile, chosen explicitly.
 LIVE_MIN_BUY = 100_000_000
 LIVE_BUY_SLIP_BPS = 80
 LIVE_SELL_SLIP_BPS = 200
 LIVE_WAIT_BARS = 9
-LIVE_HOLD_BARS = 30
+LIVE_HOLD_BARS = 12
 LIVE_TAIL_HOLD_BARS = 6
-LIVE_TP_BPS = 300
-LIVE_SL_BPS = 100
-LIVE_TAIL_START_SEQ = 190
+LIVE_TP_BPS = 25
+LIVE_SL_BPS = 45
+LIVE_TAIL_START_SEQ = 208
 LIVE_GATE_SEQ = 15
-LIVE_GATE_BPS = 65
+LIVE_GATE_BPS = -10000
 LIVE_CORE_UNITS = 900_000_000
-LIVE_CORE_STOP_BPS = 200
-LIVE_CHURN_BARS = 11
+LIVE_CORE_STOP_BPS = 500
+LIVE_CHURN_BARS = 25
 LIVE_CHURN_END_SEQ = 232
 LIVE_CHURN_UNITS = 105_000_000
 
